@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: paint-control
+    env: python
+    plan: starter
+    buildCommand: |
+      pip install -r requirements.txt
+      python manage.py collectstatic --noinput
+      python manage.py migrate
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: "*"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: paint-control-db
+          property: connectionString
+    autoDeploy: true
+
+databases:
+  - name: paint-control-db
+    plan: starter
